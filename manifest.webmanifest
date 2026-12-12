@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "草津十日",
+  "short_name": "草津十日",
+  "description": "2027 年 1 月東京、草津十日行程",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F1F4F6",
+  "theme_color": "#14625F",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

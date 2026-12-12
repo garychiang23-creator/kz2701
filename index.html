@@ -2,10 +2,28 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F1F4F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C1117" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="草津十日">
+<style>
+.inst{margin:16px 0 0;padding:12px 14px;border:1px solid var(--lake-line);background:var(--lake-soft);font-size:14.5px;line-height:1.65}
+.inst p{margin:0;max-width:none}
+.inst-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.inst-act a,.inst-act button{display:inline-flex;align-items:center;min-height:42px;padding:6px 16px;font:inherit;font-size:14px;font-weight:700;
+  border:1px solid var(--lake);background:var(--surface);color:var(--lake);text-decoration:none;cursor:pointer;border-radius:0}
+.inst-act .go{background:var(--lake);color:var(--surface)}
+.inst [hidden]{display:none!important}
+.stamp{font-size:12.5px;color:var(--ink-3)}
+</style>
 <title>草津十日</title>
-<meta name="claude:search" content="2027 年 1 月東京與草津溫泉十日家庭旅行的行程文件：待辦事項、十天總表、逐日行程、住宿、交通與訂特急票、服裝、預算和退稅說明。用上方跳轉列切換日期與章節，展開每天的吃喝玩看點，點店名開地圖。單欄長文件，手機上表格改成卡片。也可以叫旅遊手冊、行程表、旅行計畫書。">
+<meta name="claude:search" content="2027 年 1 月東京與草津溫泉十日家庭旅行的行程文件：打開就跳到今天、標出下一件事，待辦可以打勾；十天總表、逐日行程、住宿、交通與訂特急票、服裝、預算、退稅；給計程車司機看的日文地址卡（可放大成全螢幕）、緊急電話（110、119、駐日代表處、信用卡掛失）。底部固定列直達今天、司機卡、緊急、記帳。手機上表格改成卡片。也可以叫旅遊手冊、行程表、旅行計畫書。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -277,18 +295,129 @@ a.map:hover{text-decoration-color:var(--cool)}
   table.grid td{border:0;padding:0}
   table.grid td:nth-child(2){grid-column:1/-1;grid-row:2;font-size:13.5px;color:var(--ink-2);margin-top:3px}
 }
+
+/* ── 今天／下一件：由頁尾腳本加上；沒有腳本（PDF）就什麼都不顯示 ── */
+.pill{display:inline-block;font-family:var(--sans);font-size:11.5px;font-weight:700;letter-spacing:.08em;line-height:1.6;
+  color:var(--surface);background:var(--dc,var(--cool));padding:0 8px;border-radius:2px;margin-top:8px}
+.nx{display:inline-block;font-style:normal;font-family:var(--sans);font-size:11.5px;font-weight:700;line-height:1.6;letter-spacing:.02em;
+  color:var(--surface);background:var(--ember);padding:0 7px;border-radius:2px;margin:0 6px 0 4px;vertical-align:1px;white-space:nowrap}
+ol.tl li.is-next{background:var(--ember-soft);margin:0 -10px;padding:6px 10px;border-top-color:transparent}
+ol.tl li.is-next time{color:var(--ember)}
+ol.tl li.is-next .nx{margin-left:0}
+ol.tl li.is-past time{color:var(--ink-3)}
+time.is-next{color:var(--ember);font-weight:700}
+nav.jump a[aria-current]{background:var(--ink);color:var(--ground)}
+nav.jump a[aria-current] small{color:var(--ground)}
+.ev{scroll-margin-top:calc(var(--navh) + 90px)}
+@media (max-width:620px){ .rail .pill{margin-top:0} }
+
+/* ── 底部快捷列：今天、司機卡、緊急、記帳 ── */
+body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:40;max-width:640px;margin:0 auto;display:flex;gap:6px;
+  padding:6px max(10px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  background:var(--ground);border-top:1px solid var(--line)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) and (background:color-mix(in srgb,red 50%,transparent)){
+  .dock{background:color-mix(in srgb,var(--ground) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+}
+.dock a{flex:1 1 0;min-width:0;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:3px 6px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;line-height:1.25;
+  -webkit-tap-highlight-color:transparent}
+.dock b{font-size:15px;font-weight:700;white-space:nowrap}
+.dock small{font-size:11px;color:var(--ink-2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dock a.now{flex:2.2 1 0;align-items:flex-start;padding:3px 10px;border-top:3px solid var(--lake)}
+.dock a.dk-sos b{color:var(--ember)}
+.dock a:hover{background:var(--surface-2)}
+@media (min-width:641px){ .dock{border-left:1px solid var(--line);border-right:1px solid var(--line)} }
+@supports (padding:max(0px)){
+  .wrap{padding-left:max(22px,env(safe-area-inset-left));padding-right:max(22px,env(safe-area-inset-right))}
+  @media (max-width:620px){ .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))} }
+}
+
+/* ── 09 司機卡：卡片照常顯示；「放大」把同一張卡的日文放進全螢幕白底大字 ── */
+[lang="ja"]{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",var(--sans)}
+.tx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:22px 0}
+.tx{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--dc,var(--cool));padding:14px 16px 16px;
+  display:flex;flex-direction:column;gap:6px}
+.tx--k{--dc:var(--lake)}
+.tx p{margin:0;max-width:none}
+.tx-use{font-size:13px;font-weight:700;color:var(--dc,var(--cool));letter-spacing:.03em}
+.tx-ask{font-size:13px;color:var(--ink-2)}
+.tx-ja{font-size:22px;font-weight:700;line-height:1.35}
+.tx-ad{font-size:16px;line-height:1.55}
+.tx-sub{font-size:14px;color:var(--ink-2);line-height:1.6}
+.tx-open{margin-top:8px;align-self:flex-start;min-height:44px;padding:8px 16px;font:inherit;font-size:14px;font-weight:700;
+  color:var(--ink);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:0;cursor:pointer}
+.tx-pop{display:none}
+.tx-pop:popover-open{display:flex}
+.tx-pop.is-open{display:flex}
+.tx-pop{position:fixed;inset:0;z-index:60;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;
+  padding:calc(70px + env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));
+  background:#fff;color:#000;overflow:auto;overscroll-behavior:contain;flex-direction:column;justify-content:center}
+.tx-pop::backdrop{background:#fff}
+.tx-body{display:flex;flex-direction:column;gap:22px}
+.tx-pop p{margin:0;max-width:none;color:#000}
+.tx-pop .tx-ask{font-size:clamp(18px,5vw,28px);color:#333}
+.tx-pop .tx-ja{font-size:clamp(32px,9.5vw,60px);line-height:1.25}
+.tx-pop .tx-ad{font-size:clamp(22px,6.4vw,40px);line-height:1.45}
+.tx-pop .tx-sub{font-size:clamp(17px,4.8vw,28px);color:#333}
+.tx-x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-width:76px;min-height:44px;
+  font:inherit;font-size:16px;font-weight:700;color:#000;background:#fff;border:2px solid #000;cursor:pointer}
+
+/* ── 10 緊急 ── */
+.calls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 14px}
+.call{display:flex;flex-direction:column;justify-content:center;min-height:60px;padding:10px 14px;background:var(--surface);
+  border:1px solid var(--line);border-left:4px solid var(--ember);color:var(--ink);text-decoration:none;line-height:1.35}
+.call b{font-family:var(--mono);font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ember)}
+.call span{font-size:13px;color:var(--ink-2)}
+.sos{border:1px solid var(--line);background:var(--surface);margin:18px 0}
+.sos>div{display:grid;grid-template-columns:1fr auto;gap:4px 18px;padding:12px 14px;border-top:1px solid var(--line)}
+.sos>div:first-child{border-top:none}
+.sos b{display:block;font-size:15px}
+.sos .who span{display:block;font-size:13.5px;color:var(--ink-2);line-height:1.65;margin-top:2px}
+.sos .tel{align-self:center;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.sos .tel a{font-family:var(--mono);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-underline-offset:3px}
+@media (max-width:620px){
+  .sos>div{grid-template-columns:1fr}
+  .sos .tel{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+}
+
+/* ── 打勾：由腳本加上，只記在這支手機 ── */
+.ckb{display:flex;justify-content:center;align-items:flex-start;padding-top:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ckb input{width:22px;height:22px;margin:0;accent-color:var(--lake);cursor:pointer}
+ol.todo li.has-ck::before{content:none}
+ol.todo li.has-ck>.ckb{grid-column:1;grid-row:1/span 2}
+ul.ck.ck-on{list-style:none;padding-left:0}
+ul.ck.ck-on>li{display:grid;grid-template-columns:30px 1fr;gap:8px;margin:6px 0}
+ul.ck.ck-on>li>.ckb{padding-top:2px}
+.done>b,.done>.ck-t{color:var(--ink-3);text-decoration:line-through;text-decoration-thickness:1px}
+.done>span:not(.ck-t){opacity:.55}
+.ck-note{font-size:12.5px;color:var(--ink-3);margin:-10px 0 18px}
+.note .ck-note{margin:4px 0 8px}
+
+/* 列印（含 Chrome 直接列印）：只留內容 */
+@media print{
+  body{padding-bottom:0}
+  .dock,.tx-open,.tx-pop,.ckb,.ck-note,.nx,.pill,.inst,.scr{display:none!important}
+  ol.todo li.has-ck::before{content:counter(t,decimal-leading-zero)}
+  ol.tl li.is-next{background:none;margin:0;padding:6px 0}
+}
 </style>
 
 </head>
 <body>
 <div class="wrap">
+<div class="inst" id="inst" hidden>
+  <p id="inst-msg"></p>
+  <div class="inst-act"><a class="go" id="inst-go" hidden></a><button class="go" id="inst-i" type="button" hidden>安裝</button><button id="inst-x" type="button">知道了</button></div>
+</div>
+
 
 <header class="top">
   <div class="kicker">2027 冬 · 東京 → 草津 → 東京 · 10 天 9 夜 · 機票住宿已訂</div>
   <h1>草津十日</h1>
   <p class="sub"><strong>1/12–1/21</strong>。機票和三段住宿都訂好了：東京大井町 2 晚、草津的<strong>界 草津</strong> 2 晚，再回大井町 5 晚。東京排了三個整天：<strong>1/13 赤城神社、神樂坂、池袋</strong>；<strong>1/17 明治神宮、原宿</strong>；<strong>1/18 合羽橋、淺草</strong>，傍晚看淺草寺一年一次的「亡者送り」。</p>
   <dl class="facts">
-    <div class="fact"><dt>出發</dt><dd>1/12 二<small>JL 96　09:10 松山 → 羽田 13:00</small></dd></div>
+    <div class="fact"><dt>出發</dt><dd>1/12 二<small>JL 96　<time datetime="2027-01-12T09:10+08:00" data-next="JL 96 松山起飛">09:10</time> 松山 → 羽田 13:00</small></dd></div>
     <div class="fact"><dt>回程</dt><dd>1/21 四<small>JL 99　18:05 羽田 → 松山 21:00</small></dd></div>
     <div class="fact"><dt>住宿</dt><dd>9 夜<small>東京 7 晚・草津 2 晚，都已訂</small></dd></div>
     <div class="fact"><dt>每人</dt><dd>約 64k<small>NT$，不含購物與相撲票</small></dd></div>
@@ -302,16 +431,16 @@ a.map:hover{text-decoration-color:var(--cool)}
 
 <nav class="jump" aria-label="跳到">
   <a class="x" href="#todo">待辦</a>
-  <a class="t" href="#d01"><b>1/12</b><small>二</small></a>
-  <a class="t" href="#d02"><b>1/13</b><small>三</small></a>
-  <a class="k" href="#d03"><b>1/14</b><small>四</small></a>
-  <a class="k" href="#d04"><b>1/15</b><small>五</small></a>
-  <a class="t" href="#d05"><b>1/16</b><small>六</small></a>
-  <a class="t" href="#d06"><b>1/17</b><small>日</small></a>
-  <a class="t" href="#d07"><b>1/18</b><small>一</small></a>
-  <a class="t" href="#d08"><b>1/19</b><small>二</small></a>
-  <a class="t" href="#d08"><b>1/20</b><small>三</small></a>
-  <a class="t" href="#d10"><b>1/21</b><small>四</small></a>
+  <a class="t" href="#d01" data-date="2027-01-12"><b>1/12</b><small>二</small></a>
+  <a class="t" href="#d02" data-date="2027-01-13"><b>1/13</b><small>三</small></a>
+  <a class="k" href="#d03" data-date="2027-01-14"><b>1/14</b><small>四</small></a>
+  <a class="k" href="#d04" data-date="2027-01-15"><b>1/15</b><small>五</small></a>
+  <a class="t" href="#d05" data-date="2027-01-16"><b>1/16</b><small>六</small></a>
+  <a class="t" href="#d06" data-date="2027-01-17"><b>1/17</b><small>日</small></a>
+  <a class="t" href="#d07" data-date="2027-01-18"><b>1/18</b><small>一</small></a>
+  <a class="t" href="#d08" data-date="2027-01-19"><b>1/19</b><small>二</small></a>
+  <a class="t" href="#d08" data-date="2027-01-20"><b>1/20</b><small>三</small></a>
+  <a class="t" href="#d10" data-date="2027-01-21"><b>1/21</b><small>四</small></a>
   <a class="x" href="#stay">住</a>
   <a class="x" href="#move">行</a>
   <a class="x" href="#wear">衣</a>
@@ -329,19 +458,32 @@ a.map:hover{text-decoration-color:var(--cool)}
     <div><dt>出發前</dt><dd>1/18 食品模型體驗、想訂的餐廳（都可以不訂）</dd></div>
   </dl>
 
-  <ol class="todo">
-    <li><b>12/5（六）10:00：要看相撲就這天搶</b><span>排在 <strong>1/19（二）或 1/20（三）</strong>，那兩天沒有別的安排；1/18 傍晚要在淺草寺，跟相撲 18:00 結束撞在一起。官方售票是「チケット大相撲」，有英文版 Ticket Oosumo。前一場十一月場所已經全部日期售罄，當天也不賣票，所以開賣當天上午就要下手。2027 年一月場所起票價調整、還沒公布；參考 2026 年一月場所，二樓椅子席平日每人 ¥3,500–9,000。</span></li>
-    <li><b>12/14、12/16 台灣 9:00：買特急指定席</b><span><strong>1/14 上野 10:00 發的「草津・四万」1 號</strong>，和 <strong>1/16 長野原草津口 13:07 發</strong>的那一班，三位大人。用 JR 東日本給外國旅客的訂票網站 JR-EAST Train Reservation 買，開賣那一刻才能訂，沒有提早登記。會員現在就先註冊。網址、步驟和備案班次見<a href="#book">第 05 節「訂特急票」</a>。</span></li>
-    <li><b>界 草津的晚餐時段</b><span>訂房之後要另外上網約兩晚的晚餐時段（17:30 或 19:30），還沒約的話記得約。</span></li>
-    <li><b>出發前：可以先訂的體驗和餐廳</b><span>①<strong>1/18 合羽橋「元祖食品サンプル屋」</strong>做天婦羅和生菜的食品模型，11:00 那場最順，網路可以訂 1–4 人，每人 ¥3,300，約 40 分鐘。②1/18 晚餐想吃高檔壽喜燒：<strong>浅草今半 国際通り本店</strong>打電話訂位（03-3841-1114），19:00 前要入店。③1/17 午餐想吃炸豬排：<strong>PRETTY PORK FACTORY</strong>（ハラカド 5 樓）可以訂位。其他推薦的店都是現場排。</span></li>
-    <li><b>出發前：退稅先想好三件事</b><span>①三個人一起逛的時候，用誰的護照結帳；退款就退到這個人自己的信用卡，卡上的英文姓名要跟護照一樣。<br>②台灣手機門號在日本要收得到簡訊，退稅公司綁卡時，銀行會傳驗證碼。<br>③1/12 入境審查時，護照上會被貼一張「上陸許可」貼紙，之後每次結帳辦免稅都要看。萬一走了自動閘門、護照沒被貼，就在過海關之前，跟入境審查區辦公室的人員說要買免稅品、請他們補貼；沒有這張貼紙，店家多半不給辦（高島屋官網寫明不行）。<br>規則和 1/21 在機場怎麼走，見<a href="#tax">第 08 節「退稅」</a>。</span></li>
+  <ol class="todo" data-ck="todo">
+    <li data-k="sumo"><b>12/5（六）10:00：要看相撲就這天搶</b><span>排在 <strong>1/19（二）或 1/20（三）</strong>，那兩天沒有別的安排；1/18 傍晚要在淺草寺，跟相撲 18:00 結束撞在一起。官方售票是「チケット大相撲」，有英文版 Ticket Oosumo。前一場十一月場所已經全部日期售罄，當天也不賣票，所以開賣當天上午就要下手。2027 年一月場所起票價調整、還沒公布；參考 2026 年一月場所，二樓椅子席平日每人 ¥3,500–9,000。</span></li>
+    <li data-k="train"><b>12/14、12/16 台灣 9:00：買特急指定席</b><span><strong>1/14 上野 10:00 發的「草津・四万」1 號</strong>，和 <strong>1/16 長野原草津口 13:07 發</strong>的那一班，三位大人。用 JR 東日本給外國旅客的訂票網站 JR-EAST Train Reservation 買，開賣那一刻才能訂，沒有提早登記。會員現在就先註冊。網址、步驟和備案班次見<a href="#book">第 05 節「訂特急票」</a>。</span></li>
+    <li data-k="kaidinner"><b>界 草津的晚餐時段</b><span>訂房之後要另外上網約兩晚的晚餐時段（17:30 或 19:30），還沒約的話記得約。</span></li>
+    <li data-k="reserve"><b>出發前：可以先訂的體驗和餐廳</b><span>①<strong>1/18 合羽橋「元祖食品サンプル屋」</strong>做天婦羅和生菜的食品模型，11:00 那場最順，網路可以訂 1–4 人，每人 ¥3,300，約 40 分鐘。②1/18 晚餐想吃高檔壽喜燒：<strong>浅草今半 国際通り本店</strong>打電話訂位（03-3841-1114），19:00 前要入店。③1/17 午餐想吃炸豬排：<strong>PRETTY PORK FACTORY</strong>（ハラカド 5 樓）可以訂位。其他推薦的店都是現場排。</span></li>
+    <li data-k="taxprep"><b>出發前：退稅先想好三件事</b><span>①三個人一起逛的時候，用誰的護照結帳；退款就退到這個人自己的信用卡，卡上的英文姓名要跟護照一樣。<br>②台灣手機門號在日本要收得到簡訊，退稅公司綁卡時，銀行會傳驗證碼。<br>③1/12 入境審查時，護照上會被貼一張「上陸許可」貼紙，之後每次結帳辦免稅都要看。萬一走了自動閘門、護照沒被貼，就在過海關之前，跟入境審查區辦公室的人員說要買免稅品、請他們補貼；沒有這張貼紙，店家多半不給辦（高島屋官網寫明不行）。<br>規則和 1/21 在機場怎麼走，見<a href="#tax">第 08 節「退稅」</a>。</span></li>
   </ol>
 
   <div class="note">
     <span class="clabel">出發前一週再確認</span>
-    <p>①JR 巴士（長野原草津口 ⇄ 草津溫泉）的冬季時刻　②熱乃湯「湯もみと踊り」的冬季場次　③羽田 ⇄ 大井町機場巴士的時刻　④明治神宮博物館一月的展期（換展期間休館）　⑤あかぎカフェ一月的營業日（每月公布）　⑥神谷バー 1/18 有沒有開（每月有兩個週一公休，官網有營業日曆）。</p>
+    <ul class="ck" data-ck="week">
+      <li data-k="jrbus">JR 巴士（長野原草津口 ⇄ 草津溫泉）的冬季時刻</li>
+      <li data-k="yumomi">熱乃湯「湯もみと踊り」的冬季場次</li>
+      <li data-k="limo">羽田 ⇄ 大井町機場巴士的時刻</li>
+      <li data-k="museum">明治神宮博物館一月的展期（換展期間休館）</li>
+      <li data-k="akagi">あかぎカフェ一月的營業日（每月公布）</li>
+      <li data-k="kamiya">神谷バー 1/18 有沒有開（每月有兩個週一公休，官網有營業日曆）</li>
+    </ul>
     <p>去程要改包車的話，出發前訂好廂型車（三人、六件行李）。</p>
-    <p>要帶的：<strong>防水止滑的雪靴</strong>（草津路面會結冰）、保暖衣物、<strong>現金</strong>（熱乃湯只收現金或 PayPay；米久、初小川、蕎楽亭、梅むら這些老店只收現金）。在合羽橋買了刀，刀只能放託運行李。</p>
+    <p>要帶的：</p>
+    <ul class="ck" data-ck="pack">
+      <li data-k="boots"><strong>防水止滑的雪靴</strong>（草津路面會結冰）</li>
+      <li data-k="warm">保暖衣物</li>
+      <li data-k="cash"><strong>現金</strong>（熱乃湯只收現金或 PayPay；米久、初小川、蕎楽亭、梅むら這些老店只收現金）</li>
+    </ul>
+    <p>在合羽橋買了刀，刀只能放託運行李。</p>
   </div>
 </section>
 
@@ -383,19 +525,19 @@ a.map:hover{text-decoration-color:var(--cool)}
   <h2>逐日行程</h2>
   <p class="lead">東京三天各附「吃喝」「玩」「看點」，點標題展開。店家後面的數字是食べログ分數，營業時間是當天那個星期幾的時間（2026-11-18 重查）。名稱有底線、帶地圖圖示的，點了開 Google 地圖。</p>
 
-  <div class="day day--tokyo" id="d01">
+  <div class="day day--tokyo" id="d01" data-date="2027-01-12">
     <div class="rail"><div class="dno">D01</div><div class="dt">1/12 二</div><div class="base">抵達</div></div>
     <div class="body">
       <h4>落地、入住<span class="tag tag--move">移動</span></h4>
       <ul>
-        <li>13:00 到羽田第 3 航廈。機場巴士 14:05 或 15:05（約 50 分鐘）到飯店樓下，或包車（見第 05 節）。</li>
+        <li><time data-next="抵達羽田第 3 航廈">13:00</time> 到羽田第 3 航廈。機場巴士 <time data-next="機場巴士往飯店">14:05</time> 或 15:05（約 50 分鐘）到飯店樓下，或包車（見第 05 節）。</li>
         <li>還不能入住的話，大行李先放 5 樓自助行李間。</li>
         <li>晚餐在大井町：飯店同一棟有とんかつ檍、京鼎樓、神座拉麵、迴轉壽司；站前有イトーヨーカドー、阪急、アトレ。食べログ 3.5 以上的店整理在另一頁 <a href="https://claude.ai/artifact/MwyXTgGTm1BmDyBN4pJ4UW">大井町站周邊餐廳</a>，可以依日期篩掉公休的店。</li>
       </ul>
     </div>
   </div>
 
-  <div class="day day--tokyo" id="d02">
+  <div class="day day--tokyo" id="d02" data-date="2027-01-13">
     <div class="rail"><div class="dno">D02</div><div class="dt">1/13 三</div><div class="base">神樂坂 → 池袋</div></div>
     <div class="body">
       <h4>赤城神社、神樂坂，下午池袋<span class="tag tag--city">東京</span></h4>
@@ -403,7 +545,7 @@ a.map:hover{text-decoration-color:var(--cool)}
         <li><time>09:20</time><span>大井町出發：京濱東北線到新橋，轉銀座線到日本橋，再轉東西線到<strong>神樂坂站</strong>，約 41 分鐘、¥418。1b 出口出來走 1 分鐘就是赤城神社。</span></li>
         <li><time>10:00</time><span><strong><a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E8%B5%A4%E5%9F%8E%E7%A5%9E%E7%A4%BE%20%E6%96%B0%E5%AE%BF%E5%8C%BA%20%E8%B5%A4%E5%9F%8E%E5%85%83%E7%94%BA" target="_blank" rel="noopener">赤城神社</a></strong>：24 小時都能參拜，社務所 9:00–17:00（御守、御朱印）。</span></li>
         <li><time>10:40</time><span>沿著神樂坂通往下坡走向飯田橋，中途彎進旁邊的石板巷弄。</span></li>
-        <li><time>11:30</time><span>午餐（蕎楽亭 11:30 開門，早點到門口排）。</span></li>
+        <li><time data-next="午餐 蕎楽亭">11:30</time><span>午餐（蕎楽亭 11:30 開門，早點到門口排）。</span></li>
         <li><time>13:00</time><span>吃甜點、買伴手禮，一路走到飯田橋站。</span></li>
         <li><time>13:40</time><span>飯田橋 → <strong>東池袋</strong>：有樂町線 7 分鐘、¥178。6、7 號出口有地下通道，走 3 分鐘就進陽光城。</span></li>
         <li><time>14:00</time><span><strong><a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E3%82%B5%E3%83%B3%E3%82%B7%E3%83%A3%E3%82%A4%E3%83%B3%E6%B0%B4%E6%97%8F%E9%A4%A8" target="_blank" rel="noopener">陽光水族館</a></strong>（最後入場 17:30）。</span></li>
@@ -448,17 +590,17 @@ a.map:hover{text-decoration-color:var(--cool)}
     </div>
   </div>
 
-  <div class="day day--kusatsu" id="d03">
+  <div class="day day--kusatsu" id="d03" data-date="2027-01-14">
     <div class="rail"><div class="dno">D03</div><div class="dt">1/14 四</div><div class="base">東京 → 草津</div></div>
     <div class="body">
       <h4>上山<span class="tag tag--move">移動</span></h4>
       <ul>
         <li>早上在大井町退房，<strong>其他大行李寄在飯店</strong>，三人帶一個大行李箱上山。</li>
         <li><strong>大井町 → 上野</strong>：京濱東北線直達，約 26 分鐘、¥253。</li>
-        <li><strong>上野 10:00 → 長野原草津口 12:18</strong>：特急「草津・四万」1 號，全車指定席。</li>
-        <li><strong>長野原草津口 12:31 → 草津溫泉 12:56</strong>：JR 巴士，¥900。</li>
-        <li>在溫泉街吃午餐（店在下面），再搭計程車到<a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E7%95%8C%20%E8%8D%89%E6%B4%A5%20%E6%98%9F%E9%87%8E%E3%83%AA%E3%82%BE%E3%83%BC%E3%83%88" target="_blank" rel="noopener">界 草津</a>（約 10 分鐘），14:30 入住。</li>
-        <li><strong>下午</strong>：從飯店走住客專用隧道到西の河原公園，沿著西の河原通り走到<strong><a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%B9%AF%E7%95%91%20%E8%8D%89%E6%B4%A5%E6%B8%A9%E6%B3%89" target="_blank" rel="noopener">湯畑</a></strong>。<strong><a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E7%86%B1%E4%B9%83%E6%B9%AF%20%E8%8D%89%E6%B4%A5" target="_blank" rel="noopener">熱乃湯「湯もみと踊り」</a></strong>下午 15:30、16:00、16:30 三場，大人 ¥700，開演前 30 分鐘在售票處開賣，只收現金或 PayPay，不能預約。</li>
+        <li><strong>上野 <time data-next="特急「草津・四万」1 號">10:00</time> → 長野原草津口 12:18</strong>：特急「草津・四万」1 號，全車指定席。</li>
+        <li><strong>長野原草津口 <time data-next="JR 巴士往草津溫泉">12:31</time> → 草津溫泉 12:56</strong>：JR 巴士，¥900。</li>
+        <li>在溫泉街吃午餐（店在下面），再搭計程車到<a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E7%95%8C%20%E8%8D%89%E6%B4%A5%20%E6%98%9F%E9%87%8E%E3%83%AA%E3%82%BE%E3%83%BC%E3%83%88" target="_blank" rel="noopener">界 草津</a>（約 10 分鐘），<time data-next="界 草津入住">14:30</time> 入住。</li>
+        <li><strong>下午</strong>：從飯店走住客專用隧道到西の河原公園，沿著西の河原通り走到<strong><a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%B9%AF%E7%95%91%20%E8%8D%89%E6%B4%A5%E6%B8%A9%E6%B3%89" target="_blank" rel="noopener">湯畑</a></strong>。<strong><a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E7%86%B1%E4%B9%83%E6%B9%AF%20%E8%8D%89%E6%B4%A5" target="_blank" rel="noopener">熱乃湯「湯もみと踊り」</a></strong>下午 <time data-next="熱乃湯 湯もみ">15:30</time>、16:00、16:30 三場，大人 ¥700，開演前 30 分鐘在售票處開賣，只收現金或 PayPay，不能預約。</li>
         <li><strong>晚上</strong>：飯店晚餐（上州豊伝會席）。湯畑晚上有點燈，想看夜景就飯後再出門一趟，隧道的開放時間入住時問櫃台。</li>
       </ul>
 
@@ -476,7 +618,7 @@ a.map:hover{text-decoration-color:var(--cool)}
     </div>
   </div>
 
-  <div class="day day--kusatsu" id="d04">
+  <div class="day day--kusatsu" id="d04" data-date="2027-01-15">
     <div class="rail"><div class="dno">D04</div><div class="dt">1/15 五</div><div class="base">草津</div></div>
     <div class="body">
       <h4>溫泉街一整天<span class="tag tag--rest">慢</span></h4>
@@ -501,22 +643,22 @@ a.map:hover{text-decoration-color:var(--cool)}
     </div>
   </div>
 
-  <div class="day day--tokyo" id="d05">
+  <div class="day day--tokyo" id="d05" data-date="2027-01-16">
     <div class="rail"><div class="dno">D05</div><div class="dt">1/16 六</div><div class="base">草津 → 東京</div></div>
     <div class="body">
       <h4>下山，回大井町<span class="tag tag--move">移動</span></h4>
       <ul>
-        <li>早上再泡一次，11:00 前退房，搭計程車到<a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E8%8D%89%E6%B4%A5%E6%B8%A9%E6%B3%89%E3%83%90%E3%82%B9%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB&amp;query_place_id=ChIJid9Q0h_nHWARrPdwP7bCYSQ" target="_blank" rel="noopener">巴士總站</a>。</li>
+        <li>早上再泡一次，<time data-next="界 草津退房">11:00</time> 前退房，搭計程車到<a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E8%8D%89%E6%B4%A5%E6%B8%A9%E6%B3%89%E3%83%90%E3%82%B9%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB&amp;query_place_id=ChIJid9Q0h_nHWARrPdwP7bCYSQ" target="_blank" rel="noopener">巴士總站</a>。</li>
         <li>上巴士前吃點東西：まつもと 10:30 就開；或買溫泉饅頭帶上車。</li>
-        <li><strong>草津溫泉 12:00 → 長野原草津口 12:25</strong>：JR 巴士。</li>
-        <li><strong>長野原草津口 13:07 → 上野 15:26</strong>：特急「草津・四万」。</li>
+        <li><strong>草津溫泉 <time data-next="JR 巴士往長野原草津口">12:00</time> → 長野原草津口 12:25</strong>：JR 巴士。</li>
+        <li><strong>長野原草津口 <time data-next="特急「草津・四万」往上野">13:07</time> → 上野 15:26</strong>：特急「草津・四万」。</li>
         <li>京濱東北線回大井町，入住、領回大行李。晚餐在大井町。</li>
         <li>想在草津多待：<strong>13:10 或 13:20 的巴士接 14:06 的特急，16:32 到上野</strong>；再晚一點是 <strong>14:40 的巴士接 15:43 的特急，18:09 到上野</strong>。</li>
       </ul>
     </div>
   </div>
 
-  <div class="day day--tokyo" id="d06">
+  <div class="day day--tokyo" id="d06" data-date="2027-01-17">
     <div class="rail"><div class="dno">D06</div><div class="dt">1/17 日</div><div class="base">明治神宮 → 原宿</div></div>
     <div class="body">
       <h4>明治神宮，下午原宿、表參道<span class="tag tag--city">東京</span></h4>
@@ -525,8 +667,8 @@ a.map:hover{text-decoration-color:var(--cool)}
         <li><time>09:00</time><span><strong><a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%98%8E%E6%B2%BB%E7%A5%9E%E5%AE%AE" target="_blank" rel="noopener">明治神宮</a></strong>（一月 6:40–16:20）：從原宿站旁的入口走森林參道，約 10 分鐘到本殿。</span></li>
         <li><time>09:40</time><span><strong><a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%98%8E%E6%B2%BB%E7%A5%9E%E5%AE%AE%E5%BE%A1%E8%8B%91" target="_blank" rel="noopener">御苑</a></strong>（9:00–16:00，¥500）：清正井。</span></li>
         <li><time>10:30</time><span><a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%98%8E%E6%B2%BB%E7%A5%9E%E5%AE%AE%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%82%A2%E3%83%A0" target="_blank" rel="noopener">明治神宮博物館</a>（10:00–16:30，¥1,000，週四休）。一月的展期還沒公布，換展期間休館，可以跳過。</span></li>
-        <li><time>11:30</time><span>午餐（原宿、表參道）。</span></li>
-        <li><time>13:00</time><span>竹下通 → 表參道 → 表參道之丘、貓街（キャットストリート）一帶逛街。</span></li>
+        <li><time data-next="午餐 原宿、表參道">11:30</time><span>午餐（原宿、表參道）。</span></li>
+        <li><time data-next="竹下通、表參道逛街">13:00</time><span>竹下通 → 表參道 → 表參道之丘、貓街（キャットストリート）一帶逛街。</span></li>
         <li><time>15:30</time><span>小杉湯原宿泡湯，或找家店喝下午茶。</span></li>
         <li><time>17:30</time><span>晚餐在原宿或澀谷。回程從澀谷搭往新木場的埼京線，直達大井町約 10 分鐘、¥409。</span></li>
       </ol>
@@ -565,13 +707,13 @@ a.map:hover{text-decoration-color:var(--cool)}
     </div>
   </div>
 
-  <div class="day day--tokyo" id="d07">
+  <div class="day day--tokyo" id="d07" data-date="2027-01-18">
     <div class="rail"><div class="dno">D07</div><div class="dt">1/18 一</div><div class="base">合羽橋 → 淺草</div></div>
     <div class="body">
       <h4>合羽橋道具街，下午淺草寺，傍晚看亡者送り<span class="tag tag--city">東京</span></h4>
       <ol class="tl">
         <li><time>08:50</time><span>大井町出發：京濱東北線到神田轉銀座線，到<strong>田原町</strong>約 37 分鐘、¥431。</span></li>
-        <li><time>09:30</time><span>早餐：ペリカンカフェ（9:00 開）。</span></li>
+        <li><time data-next="早餐 ペリカンカフェ">09:30</time><span>早餐：ペリカンカフェ（9:00 開）。</span></li>
         <li><time>10:00</time><span><strong><a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%90%88%E7%BE%BD%E6%A9%8B%E9%81%93%E5%85%B7%E8%A1%97&amp;query_place_id=ChIJXYV-6JWOGGAR85vIZbM1RCE" target="_blank" rel="noopener">合羽橋道具街</a></strong>由南往北逛，大多數店 10:00–17:00。</span></li>
         <li><time>11:00</time><span>元祖食品サンプル屋做食品模型（有預約的話，約 40 分鐘）。</span></li>
         <li><time>12:00</time><span>走到淺草吃午餐。</span></li>
@@ -580,7 +722,7 @@ a.map:hover{text-decoration-color:var(--cool)}
         <li><time>17:40</time><span>回本堂前找好位置。</span></li>
         <li><time>18:00</time><span><strong>亡者送り</strong>，前後約 10 分鐘。</span></li>
         <li><time>18:15</time><span>晚餐，飯後看點燈的雷門、五重塔（日落到 23:00）。</span></li>
-        <li><time>20:30</time><span>回程：都營淺草線到新橋轉京濱東北線，約 35 分鐘、¥429。</span></li>
+        <li><time data-next="回程 都營淺草線">20:30</time><span>回程：都營淺草線到新橋轉京濱東北線，約 35 分鐘、¥429。</span></li>
       </ol>
 
       <div class="verdict">
@@ -627,7 +769,7 @@ a.map:hover{text-decoration-color:var(--cool)}
     </div>
   </div>
 
-  <div class="day day--tokyo" id="d08">
+  <div class="day day--tokyo" id="d08" data-date="2027-01-19 2027-01-20">
     <div class="rail"><div class="dno">D08–09</div><div class="dt">1/19 二・1/20 三</div><div class="base">自由</div></div>
     <div class="body">
       <h4>兩天自由，可以這樣用<span class="tag tag--rest">自由</span></h4>
@@ -667,14 +809,14 @@ a.map:hover{text-decoration-color:var(--cool)}
     </div>
   </div>
 
-  <div class="day day--tokyo" id="d10">
+  <div class="day day--tokyo" id="d10" data-date="2027-01-21">
     <div class="rail"><div class="dno">D10</div><div class="dt">1/21 四</div><div class="base">回台北</div></div>
     <div class="body">
       <h4>最後半天，傍晚回家<span class="tag tag--move">移動</span></h4>
       <ul>
         <li><strong>上午</strong>：在大井町最後採買（イトーヨーカドー 10:00–22:00），或去しながわ水族館（週四有開）。</li>
-        <li><strong>12:00 前退房</strong>（會員方案），大行李放 5 樓自助行李間，午餐在大井町。</li>
-        <li><strong>14:45 機場巴士</strong>：飯店那棟 1 樓 21 號站牌，15:21 到第 3 航廈；JL 99 18:05 起飛。</li>
+        <li><strong><time data-next="飯店退房">12:00</time> 前退房</strong>（會員方案），大行李放 5 樓自助行李間，午餐在大井町。</li>
+        <li><strong><time data-next="機場巴士 21 號站牌">14:45</time> 機場巴士</strong>：飯店那棟 1 樓 21 號站牌，15:21 到第 3 航廈；JL 99 <time data-next="JL 99 起飛">18:05</time> 起飛。</li>
         <li><strong>到 3 樓先辦退稅</strong>：有買免稅品的人，各自到海關的免稅機台刷護照，綠燈了才去 JAL 櫃台報到、託運。步驟見<a href="#taxday">第 08 節</a>。</li>
       </ul>
     </div>
@@ -761,8 +903,8 @@ a.map:hover{text-decoration-color:var(--cool)}
   <p><strong>每人費用</strong>：特急券 1/14（週四，淡季）¥2,090、1/16（週六）¥2,290，在訂票網站刷卡（VISA、Master、JCB、AMEX、Diners；不收預付卡、虛擬卡），實際金額以訂票畫面為準；車費 ¥3,190，不用在網站買，進出站刷 Suica（長野原草津口可以刷 Suica，每人卡裡留夠餘額）。三人來回約 ¥32,300，另加 JR 巴士每人每趟 ¥900。</p>
   <ol class="todo">
     <li><b>現在：註冊會員</b><span>到 <a href="https://www.eki-net.com/en/jreast-train-reservation/Top/Index">JR-EAST Train Reservation</a> 右上角「成為會員」註冊（免費），三個人只要一個帳號。姓名照護照的英文拼音、中間不留空格（例如王小明就填 WANGXIAOMING），要填電話和 email，email 要收得到 @eki-net.com 寄來的信。</span></li>
-    <li><b>12/14（一）台灣 9:00：買去程</b><span>登入，查 1/14 上野 → 長野原草津口 10:00 那班，選三位大人、普通車指定席、Express Train e-ticket，刷卡買。</span></li>
-    <li><b>12/16（三）台灣 9:00：買回程</b><span>同樣買 1/16 長野原草津口 → 上野 13:07 那班。</span></li>
+    <li><b>12/14（一）台灣 <time datetime="2026-12-14T09:00+08:00" data-next="買 1/14 去程特急票">9:00</time>：買去程</b><span>登入，查 1/14 上野 → 長野原草津口 10:00 那班，選三位大人、普通車指定席、Express Train e-ticket，刷卡買。</span></li>
+    <li><b>12/16（三）台灣 <time datetime="2026-12-16T09:00+08:00" data-next="買 1/16 回程特急票">9:00</time>：買回程</b><span>同樣買 1/16 長野原草津口 → 上野 13:07 那班。</span></li>
     <li><b>那班滿了</b><span>改買上表的備案班次。網站上怎樣都買不到，就到日本後在 JR 車站的指定席售票機或窗口買。</span></li>
     <li><b>搭車當天</b><span>三個人各自刷 Suica 進站，坐訂到的座位。沒有紙本票；車掌要看票時，由訂票的人登入網站、打開訂單明細，一次給他看三個人的票。所以訂票的人要跟大家一起走，手機要有電、有網路；拿不出來就得在車上重買特急券。</span></li>
   </ol>
@@ -971,14 +1113,342 @@ a.map:hover{text-decoration-color:var(--cool)}
   </div>
 </section>
 
-<footer>
-  <p><strong>資料日期與來源。</strong>2026-12-12（大井町訂房確認信）：兩段的金額、付款方式、入住退房時間、取消規定。2026-12-08（訂特急票）：JR-EAST Train Reservation 官方說明（誰能註冊、能訂哪些特急、開賣時間、搭車時怎麼出示）、えきねっと官方 FAQ（只給住在日本的人用）、JR 東日本訂票系統（1/14 的 1 號有開、特急券 ¥2,090；12/26 週六 ¥2,290）、JR 東日本時刻表（1 月的特急班次和運轉日）、JR 東日本官網季節日曆（1/14 是淡季、1/16 是平常價）、JR 巴士關東官網（12/26 起的冬季時刻、12/1 起的票價）。2026-12-06（退稅）：日本海關（新的免稅制度、繁體中文說明、各機場機台位置）、觀光廳（旅客 Q&amp;A、店家判定能不能免稅的流程）、國稅廳（走自動閘門入境要補貼證印）、羽田機場官網（第 3 航廈機台與現金機）、高島屋官網（免稅手續與手續費）、LIVE JAPAN（唐吉訶德、Bic Camera、山田電機的退稅公告）、旅報（記者在羽田的實測）。2026-11-18：Google 地圖（每個地圖連結逐一打開，核對地點、地址與有沒有停業）、食べログ（40 家店的分數、營業時間與公休日重查）、熱乃湯官網（12 月場次）、浅草今半官網（入店時間與訂位）、JR 東日本新聞稿（えきねっと提早登記的時段）、えきねっと（チケットレス特急券）、JR 東日本公告（長野原草津口可用 Suica）、Ekitan（草津・四万購票方式）。2026-10-03：明治神宮官網（開閉門、御苑、博物館）、淺草寺官網（本堂、點燈、溫座秘法陀羅尼會）、淺草觀光聯盟（亡者送り 18:00）、台東區官網（淺草文化觀光中心）、合羽橋道具街官網（營業概況與各店時間）、元祖食品サンプル屋官網、赤城神社與あかぎカフェ官網、陽光城官網（水族館、展望台）、寶可夢中心官網、日本相撲協會官網與チケット大相撲、ハラカド官網（小杉湯原宿）、東京都消費生活總合中心（錢湯票價）、神谷バー官網、熱乃湯官網、草津三湯官網（西の河原）、國立天文台（日落時刻）、Yahoo!乗換案内（市內交通）、食べログ（餐廳分數、營業時間、訂位與付款）。2026-09-25／26：Google Flights、星野リゾート官網、大井町大都會官網、JR 東日本時刻表、駅探、NAVITIME、京急巴士與東急巴士官網、氣象廳平年值。全部 3 位成人、1 間房。</p>
+<section id="taxi">
+  <span class="sec-no">09 — 計程車</span>
+  <h2>給司機看的地址卡</h2>
+  <p class="lead">直接把手機拿給司機看。<span class="scr">按「放大給司機看」會變成全螢幕的白底大字。</span></p>
 
-  <p><strong>不是一手資料的：</strong>特急除了 1 號以外的班次和票價用駅探，JR 巴士用 NAVITIME；隈研吾監修赤城神社取自新聞報導；扭蛋百貨的台數取自 2021 年的新聞稿；代々木公園的搖滾舞者是民間活動；計程車費是估的。退稅那一節裡，各店用哪家退稅公司（山田電機除外）、PIE VAT、イトーヨーカドー和藥妝店的手續費、海關檢查處的位置、App 商店有山寨 App、市區先領現金要押信用卡，取自台灣旅遊網站與旅客整理；領現金被扣的例子是旅報記者的實測。</p>
+  <div class="tx-grid">
+    <div class="tx">
+      <p class="tx-use">回大井町的飯店</p>
+      <p class="tx-ask" lang="ja">この住所までお願いします。</p>
+      <p class="tx-ja" lang="ja">ホテルメトロポリタン<br>大井町トラックス</p>
+      <p class="tx-ad" lang="ja">〒140-0005<br>東京都品川区広町2-1-3</p>
+      <p class="tx-sub" lang="ja">JR大井町駅 トラックス口直結<br>TEL 03-6903-1122</p>
+      <button class="tx-open" type="button">放大給司機看</button>
+    </div>
+    <div class="tx tx--k">
+      <p class="tx-use">1/14 溫泉街 → 界 草津</p>
+      <p class="tx-ask" lang="ja">この住所までお願いします。</p>
+      <p class="tx-ja" lang="ja">界 草津<br>（星野リゾート）</p>
+      <p class="tx-ad" lang="ja">〒377-1711<br>群馬県吾妻郡草津町大字草津字白根464-690</p>
+      <p class="tx-sub" lang="ja">正面玄関（ベルツ通り沿いの駐車場側）につけてください。<br>カーナビは住所で検索してください（電話番号では正しく表示されません）。</p>
+      <button class="tx-open" type="button">放大給司機看</button>
+    </div>
+    <div class="tx tx--k">
+      <p class="tx-use">1/16 界 草津 → 巴士總站</p>
+      <p class="tx-ask" lang="ja">ここまでお願いします。</p>
+      <p class="tx-ja" lang="ja">草津温泉バスターミナル</p>
+      <button class="tx-open" type="button">放大給司機看</button>
+    </div>
+    <div class="tx">
+      <p class="tx-use">去羽田（萬一沒搭上 1/21 的機場巴士）</p>
+      <p class="tx-ask" lang="ja">ここまでお願いします。</p>
+      <p class="tx-ja" lang="ja">羽田空港 第3ターミナル<br>（出発ロビー）</p>
+      <button class="tx-open" type="button">放大給司機看</button>
+    </div>
+  </div>
+  <p>到界 草津要在<strong>正面玄關</strong>下車（貝爾茲通那一側、停車場旁邊）：第一次進飯店要走正面，通往溫泉街那條隧道的門要刷房卡。</p>
+
+  <div class="tx-pop" id="tx-pop" popover>
+    <button class="tx-x" type="button">✕ 關閉</button>
+    <div class="tx-body"></div>
+  </div>
+</section>
+
+<section id="sos">
+  <span class="sec-no">10 — 緊急</span>
+  <h2>出事了打給誰</h2>
+  <div class="calls">
+    <a class="call" href="tel:110"><b>110</b><span>警察：被偷、被搶、車禍</span></a>
+    <a class="call" href="tel:119"><b>119</b><span>救護車、火災</span></a>
+  </div>
+  <p>打 119，對方第一句會問「<span lang="ja">火事ですか、救急ですか</span>」（火災還是救護），回答「<strong lang="ja">救急です</strong>」，再說人在哪裡（兩間飯店的名稱和地址在上面的司機卡）。日文講不通，就打下面的 Japan Visitor Hotline 請他們幫忙。</p>
+
+  <div class="sos">
+    <div>
+      <div class="who"><b>日文講不通、需要人幫忙</b><span>日本政府觀光局的 Japan Visitor Hotline：24 小時、全年無休，可以講中文、英文、韓文；出事故、生病、遇到災害都能打。</span></div>
+      <div class="tel"><a href="tel:+815038162787">050-3816-2787</a></div>
+    </div>
+    <div>
+      <div class="who"><b>駐日代表處 急難專線</b><span>只限被逮捕或拘留、遇到重大犯罪、急病要緊急就醫；不危及生命安全的事不要打這兩支。東京和群馬都歸東京的代表處管。</span></div>
+      <div class="tel"><a href="tel:+818010097179">080-1009-7179</a><a href="tel:+818010097436">080-1009-7436</a></div>
+    </div>
+    <div>
+      <div class="who"><b>駐日代表處 上班時間</b><span>護照遺失這類一般的事。週一到週五 9:00–12:00、13:00–18:00，分機 4。</span></div>
+      <div class="tel"><a href="tel:+81332807811">03-3280-7811</a></div>
+    </div>
+    <div>
+      <div class="who"><b>外交部 旅外國人急難救助專線</b><span>打回台灣。從日本打是國際電話，要自己付電話費。</span></div>
+      <div class="tel"><a href="tel:+886800085095">+886-800-085-095</a></div>
+    </div>
+    <div>
+      <div class="who"><b>大井町的飯店</b><span lang="ja">ホテルメトロポリタン 大井町トラックス</span></div>
+      <div class="tel"><a href="tel:+81369031122">03-6903-1122</a></div>
+    </div>
+    <div>
+      <div class="who"><b>界 草津：訂房中心</b><span>9:30–18:00</span></div>
+      <div class="tel"><a href="tel:+815031348092">050-3134-8092</a></div>
+    </div>
+    <div>
+      <div class="who"><b>JAL 中文客服</b><span>訂位、班機異動。日本時間 9:00–19:00（台灣 8:00–18:00）。</span></div>
+      <div class="tel"><a href="tel:+81367000606">+81-3-6700-0606</a></div>
+    </div>
+  </div>
+
+  <h3>信用卡掉了</h3>
+  <p>先打發卡銀行的掛失電話（印在卡片背面：出發前抄下來，跟卡分開放）。銀行打不通，再打卡片組織在日本的服務電話：</p>
+  <div class="sos">
+    <div>
+      <div class="who"><b>Visa</b><span>日本境內免付費。打不通就打對方付費的 +1-303-967-1096。</span></div>
+      <div class="tel"><a href="tel:006633800553">006633-800-553</a></div>
+    </div>
+    <div>
+      <div class="who"><b>Mastercard</b><span>日本境內免付費。打不通就打 +1-636-722-7111。</span></div>
+      <div class="tel"><a href="tel:00531113886">00531-11-3886</a></div>
+    </div>
+  </div>
+
+  <h3>在日本看病</h3>
+  <p>看完醫生，<strong>收據正本、費用明細、診斷書</strong>都要拿（住院的話再加出院病歷摘要）。回台灣後 6 個月內可以向健保署申請核退；核退有上限，在日本看病不一定全退。</p>
+</section>
+
+<footer>
+  <p><strong>資料日期與來源。</strong>2026-12-12（大井町訂房確認信）：兩段的金額、付款方式、入住退房時間、取消規定。2026-12-12（司機卡與緊急）：界 草津官網（地址、導航要用地址查）、界 草津訂房確認信（第一次到要走正面玄關）、日本政府觀光局（Japan Visitor Hotline、110 與 119）、東京消防廳（119 會先問什麼）、台北駐日經濟文化代表處（急難專線、上班時間、轄區）、外交部（旅外急難救助專線）、Visa 與 Mastercard 日本官網（掛失電話）、JAL 台灣官網（中文客服電話與時間）、衛福部健保署（國外就醫核退）。2026-12-08（訂特急票）：JR-EAST Train Reservation 官方說明（誰能註冊、能訂哪些特急、開賣時間、搭車時怎麼出示）、えきねっと官方 FAQ（只給住在日本的人用）、JR 東日本訂票系統（1/14 的 1 號有開、特急券 ¥2,090；12/26 週六 ¥2,290）、JR 東日本時刻表（1 月的特急班次和運轉日）、JR 東日本官網季節日曆（1/14 是淡季、1/16 是平常價）、JR 巴士關東官網（12/26 起的冬季時刻、12/1 起的票價）。2026-12-06（退稅）：日本海關（新的免稅制度、繁體中文說明、各機場機台位置）、觀光廳（旅客 Q&amp;A、店家判定能不能免稅的流程）、國稅廳（走自動閘門入境要補貼證印）、羽田機場官網（第 3 航廈機台與現金機）、高島屋官網（免稅手續與手續費）、LIVE JAPAN（唐吉訶德、Bic Camera、山田電機的退稅公告）、旅報（記者在羽田的實測）。2026-11-18：Google 地圖（每個地圖連結逐一打開，核對地點、地址與有沒有停業）、食べログ（40 家店的分數、營業時間與公休日重查）、熱乃湯官網（12 月場次）、浅草今半官網（入店時間與訂位）、JR 東日本新聞稿（えきねっと提早登記的時段）、えきねっと（チケットレス特急券）、JR 東日本公告（長野原草津口可用 Suica）、Ekitan（草津・四万購票方式）。2026-10-03：明治神宮官網（開閉門、御苑、博物館）、淺草寺官網（本堂、點燈、溫座秘法陀羅尼會）、淺草觀光聯盟（亡者送り 18:00）、台東區官網（淺草文化觀光中心）、合羽橋道具街官網（營業概況與各店時間）、元祖食品サンプル屋官網、赤城神社與あかぎカフェ官網、陽光城官網（水族館、展望台）、寶可夢中心官網、日本相撲協會官網與チケット大相撲、ハラカド官網（小杉湯原宿）、東京都消費生活總合中心（錢湯票價）、神谷バー官網、熱乃湯官網、草津三湯官網（西の河原）、國立天文台（日落時刻）、Yahoo!乗換案内（市內交通）、食べログ（餐廳分數、營業時間、訂位與付款）。2026-09-25／26：Google Flights、星野リゾート官網、大井町大都會官網、JR 東日本時刻表、駅探、NAVITIME、京急巴士與東急巴士官網、氣象廳平年值。全部 3 位成人、1 間房。</p>
+
+  <p><strong>不是一手資料的：</strong>特急除了 1 號以外的班次和票價用駅探，JR 巴士用 NAVITIME；隈研吾監修赤城神社取自新聞報導；扭蛋百貨的台數取自 2021 年的新聞稿；代々木公園的搖滾舞者是民間活動；計程車費是估的。退稅那一節裡，各店用哪家退稅公司（山田電機除外）、PIE VAT、イトーヨーカドー和藥妝店的手續費、海關檢查處的位置、App 商店有山寨 App、市區先領現金要押信用卡，取自台灣旅遊網站與旅客整理；領現金被扣的例子是旅報記者的實測。司機卡上大井町大都會的郵遞區號和地址取自樂天、じゃらん、skyticket 三家訂房網站（三家一致；飯店官網當天打不開）。</p>
 
   <p><strong>會變、要你們自己再確認的：</strong>1 月的特急時刻、JR 巴士冬季時刻、機場巴士時刻、熱乃湯冬季場次；明治神宮博物館一月展期、あかぎカフェ與神谷バー一月的營業日；餐廳營業時間會臨時調整；相撲 2027 年一月場所的票價；各店的退稅手續費和合作的退稅公司（結帳前問店員）；匯率用的是 9/25 的數字。<strong>我沒有代訂任何東西，也沒有登入你們的任何帳號。</strong></p>
+  <p class="stamp">這個網頁的版本：2026-12-12 11:37（台灣時間）。存到主畫面以後，有網路時打開會自動換成最新版。</p>
 </footer>
 
+<nav class="dock" aria-label="快速跳轉">
+  <a class="now" id="dk-now" href="#days"><b>今天</b><small>十天總表</small></a>
+  <a href="#taxi"><b>司機</b><small>地址卡</small></a>
+  <a class="dk-sos" href="#sos"><b>緊急</b><small>電話</small></a>
+  <a href="https://garychiang23-creator.github.io/ledger/" target="_blank" rel="noopener"><b>記帳</b><small>帳本</small></a>
+</nav>
+
 </div>
+
+<script>
+{
+/* 三件事，沒有這段腳本頁面照樣能看（PDF 就是關掉腳本產生的）：
+   1. 今天／下一件：用頁面上寫的時間算，一律用日本時間（日本沒有夏令時間，固定 UTC+9），手機設在哪個時區都一樣。
+      日卡裡的時間沒寫日期，日期取日卡的 data-date；卡外的時間（台灣出發、買票）自己帶 datetime。
+   2. 打勾：記在這支手機（localStorage），家人各打各的。
+   3. 司機卡「放大」：把那張卡的日文放進全螢幕白底大字。 */
+const MIN = 6e4, DAY = 864e5, JST = 540;
+const RE = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?:([+-])(\d\d):?(\d\d))?$/;
+const parse = s => {
+  const m = RE.exec(s || '');
+  if (!m) return null;
+  const off = m[6] ? (m[6] === '-' ? -1 : 1) * (m[7] * 60 + +m[8]) : JST;
+  return {t: Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) - off * MIN, day: `${m[1]}-${m[2]}-${m[3]}`, off};
+};
+const dayAt = (t, off) => new Date(t + off * MIN).toISOString().slice(0, 10);
+const addDays = (d, n) => new Date(Date.parse(d + 'T00:00Z') + n * DAY).toISOString().slice(0, 10);
+const md = d => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+
+/* 測試用：網址加 ?now=2027-01-14T09:00 就當作現在是那個日本時間（claude.ai 上看不會帶這個參數） */
+let shift = 0;
+try {
+  const p = parse((new URLSearchParams(location.search).get('now') || '').replace(' ', '+'));
+  if (p) shift = p.t - Date.now();
+} catch (e) {}
+const now = () => Date.now() + shift;
+
+const cards = [...document.querySelectorAll('.day[data-date]')];
+const dates = cards.flatMap(c => c.dataset.date.split(' ')).sort();
+const first = dates[0], last = dates[dates.length - 1];
+const chips = [...document.querySelectorAll('nav.jump a[data-date]')];
+
+/* 時間點＝時間軸每列開頭的時間＋標了 data-next 的時間 */
+const evs = [];
+for (const el of document.querySelectorAll('time')) {
+  const li = el.parentElement && el.parentElement.matches('ol.tl > li') ? el.parentElement : null;
+  const inTl = !!li && li.firstElementChild === el;
+  if (!inTl && !el.hasAttribute('data-next')) continue;
+  const text = el.textContent.trim();
+  const card = el.closest('.day[data-date]');
+  let p = parse(el.getAttribute('datetime'));
+  if (!p && card && !card.dataset.date.includes(' ') && /^\d{1,2}:\d\d$/.test(text))
+    p = parse(`${card.dataset.date}T${text.padStart(5, '0')}`);
+  if (!p) continue;
+  let label = el.dataset.next;
+  if (!label) {
+    const s = (li.querySelector('span') || li).textContent.trim().split(/[：，。（]/)[0].trim();
+    label = s.length > 16 ? s.slice(0, 15) + '…' : s;
+  }
+  const row = inTl ? li : el;
+  if (!row.id) {
+    let id = `ev-${p.day.slice(5).replace('-', '')}-${text.padStart(5, '0').replace(':', '')}`;
+    while (document.getElementById(id)) id += 'b';
+    row.id = id;
+  }
+  row.classList.add('ev');
+  evs.push(Object.assign(p, {el, row, inTl, text, label}));
+}
+evs.sort((a, b) => a.t - b.t);
+
+const dock = document.getElementById('dk-now');
+const dockB = dock && dock.querySelector('b'), dockS = dock && dock.querySelector('small');
+const badge = document.createElement('em'); badge.className = 'nx';
+const pill = document.createElement('span'); pill.className = 'pill'; pill.textContent = '今天';
+
+const update = () => {
+  const n = now(), today = dayAt(n, JST);
+  const phase = today < first ? 'pre' : today > last ? 'post' : 'on';
+  const card = phase === 'on' ? cards.find(c => c.dataset.date.split(' ').includes(today)) || null : null;
+  cards.forEach(c => c.classList.toggle('is-today', c === card));
+  if (card) card.querySelector('.rail').appendChild(pill); else pill.remove();
+  chips.forEach(a => a.dataset.date === today ? a.setAttribute('aria-current', 'date') : a.removeAttribute('aria-current'));
+  const next = evs.find(e => e.t > n) || null;
+  for (const e of evs) {
+    e.row.classList.toggle('is-next', e === next);
+    e.row.classList.toggle('is-past', e.inTl && e.t <= n && e.day === today);
+  }
+  if (next) {
+    const m = Math.ceil((next.t - n) / MIN);
+    badge.textContent = '下一件' + (m < 60 ? ` · ${m} 分後` : m <= 180 ? ` · ${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}後` : '');
+    if (next.inTl) (next.row.querySelector('span') || next.row).prepend(badge); else next.el.after(badge);
+  } else badge.remove();
+  if (dock) {
+    const d = Math.round((Date.parse(first + 'T00:00Z') - Date.parse(today + 'T00:00Z')) / DAY);
+    dockB.textContent = phase === 'pre' ? (d === 1 ? '明天出發' : `還有 ${d} 天`) : phase === 'on' ? '今天' : '十天總表';
+    if (next) {
+      const td = dayAt(n, next.off);
+      dockS.textContent = (next.day === td ? '' : next.day === addDays(td, 1) ? '明天 ' : md(next.day) + ' ') + next.text + ' ' + next.label;
+    } else dockS.textContent = phase === 'post' ? '旅程結束' : '之後沒有排時間的事';
+    dock.href = '#' + (next && (phase === 'pre' || next.day === today) ? next.row.id : card ? card.id : 'days');
+  }
+  return {today, phase, card, next};
+};
+
+/* 打開就到今天：只在「新打開、網址沒有 #」時跳；重新整理、上一頁、點了連結進來都不跳。
+   字型載入後版面會變，使用者還沒動過就再對準一次。換日後從背景切回來，也跳到新的一天。 */
+let touched = false;
+for (const t of ['touchstart', 'wheel', 'keydown', 'mousedown']) addEventListener(t, () => { touched = true; }, {passive: true});
+const go = y => {
+  const h = document.documentElement, b = h.style.scrollBehavior;
+  h.style.scrollBehavior = 'auto'; scrollTo(0, Math.max(0, Math.round(y))); h.style.scrollBehavior = b;
+};
+const jump = st => {
+  if (!st.card) return;
+  const navEl = document.querySelector('nav.jump'), navh = navEl ? navEl.offsetHeight : 0;
+  const top = st.card.getBoundingClientRect().top + scrollY - navh - 8;
+  let y = top;
+  if (st.next && st.next.day === st.today) {
+    const r = st.next.row.getBoundingClientRect().top + scrollY;
+    if (r - top > innerHeight * 0.55) y = r - navh - innerHeight * 0.25;
+  }
+  go(y);
+};
+const showChip = () => {
+  const a = document.querySelector('nav.jump a[aria-current]');
+  if (a) a.parentElement.scrollLeft = a.offsetLeft - (a.parentElement.clientWidth - a.offsetWidth) / 2;
+};
+let st = update(); showChip();
+let shown = st.today;
+const navType = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type;
+if (!location.hash && (!navType || navType === 'navigate') && st.phase === 'on') {
+  jump(st);
+  const again = () => { if (!touched) jump(update()); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+  addEventListener('load', again);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  const s = update(); showChip();
+  if (s.today !== shown) { shown = s.today; if (s.phase === 'on') jump(s); }
+});
+setInterval(() => { if (!document.hidden) update(); }, 30e3);
+
+/* 打勾 */
+let store = null;
+try { localStorage.setItem('kz2701:t', '1'); localStorage.removeItem('kz2701:t'); store = localStorage; } catch (e) {}
+document.querySelectorAll('[data-ck]').forEach(list => {
+  for (const li of list.children) {
+    if (!li.dataset.k) continue;
+    const key = `kz2701:ck:${list.dataset.ck}:${li.dataset.k}`;
+    if (list.tagName === 'UL') {
+      const t = document.createElement('span'); t.className = 'ck-t';
+      while (li.firstChild) t.appendChild(li.firstChild);
+      li.appendChild(t);
+    }
+    const lab = document.createElement('label'); lab.className = 'ckb';
+    const box = document.createElement('input'); box.type = 'checkbox';
+    box.setAttribute('aria-label', '完成：' + (li.querySelector('b') || li).textContent.trim().slice(0, 40));
+    lab.appendChild(box); li.prepend(lab); li.classList.add('has-ck');
+    try { box.checked = !!store && store.getItem(key) === '1'; } catch (e) {}
+    li.classList.toggle('done', box.checked);
+    box.addEventListener('change', () => {
+      li.classList.toggle('done', box.checked);
+      try { if (store) { if (box.checked) store.setItem(key, '1'); else store.removeItem(key); } } catch (e) {}
+    });
+  }
+  list.classList.add('ck-on');
+});
+const firstList = document.querySelector('[data-ck]');
+if (firstList) {
+  const p = document.createElement('p'); p.className = 'ck-note';
+  p.textContent = store ? '打勾只記在這支手機上，家人各打各的。' : '這裡記不住打勾，重新整理就會清掉。';
+  firstList.after(p);
+}
+
+/* 司機卡放大 */
+const pop = document.getElementById('tx-pop');
+if (pop) {
+  const body = pop.querySelector('.tx-body');
+  const close = () => { try { pop.hidePopover(); } catch (e) {} pop.classList.remove('is-open'); };
+  document.querySelectorAll('.tx-open').forEach(b => b.addEventListener('click', () => {
+    body.textContent = '';
+    b.closest('.tx').querySelectorAll('.tx-ask, .tx-ja, .tx-ad, .tx-sub').forEach(n => body.appendChild(n.cloneNode(true)));
+    try { pop.showPopover(); } catch (e) { pop.classList.add('is-open'); }
+  }));
+  pop.querySelector('.tx-x').addEventListener('click', close);
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+}
+}
+</script>
+<script>
+{
+/* 存到主畫面：每次打開都註冊一次離線用的 service worker（被同網域別的網頁清掉，下次有網路打開就補回來）；
+   手機上還沒存到主畫面的，頁首教一句怎麼存。 */
+const ua = navigator.userAgent;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});
+if (standalone && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+let st = null;
+try { st = localStorage; st.getItem('kz2701:inst'); } catch (e) { st = null; }
+const seen = (() => { try { return !!st && st.getItem('kz2701:inst') === '1'; } catch (e) { return false; } })();
+const box = document.getElementById('inst');
+const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+const android = /Android/.test(ua);
+const line = /\bLine\//i.test(ua);
+if (box && !standalone && !seen && (ios || android)) {
+  const msg = document.getElementById('inst-msg'), go = document.getElementById('inst-go'), ins = document.getElementById('inst-i');
+  const why = '之後沒有網路也打得開，打開就是今天的行程。';
+  if (line) {
+    msg.innerHTML = '<strong>在 LINE 裡打開的頁面存不到主畫面。</strong>按「用瀏覽器開」，再把它加到主畫面：' + why;
+    const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1');
+    go.href = u.href; go.textContent = '用瀏覽器開'; go.hidden = false;
+  } else if (ios) {
+    msg.innerHTML = '<strong>存到主畫面：</strong>按瀏覽器的「分享」→「加入主畫面」。' + why;
+  } else {
+    msg.innerHTML = '<strong>存到主畫面：</strong>瀏覽器選單（⋮）→「加到主畫面」或「安裝應用程式」。' + why;
+  }
+  box.hidden = false;
+  addEventListener('beforeinstallprompt', e => {
+    if (line || ios) return;   // iPhone 上只有 Safari 的「加入主畫面」，說明文字不換
+    e.preventDefault();
+    msg.innerHTML = '<strong>安裝到主畫面：</strong>' + why;
+    ins.hidden = false;
+    ins.onclick = () => { ins.hidden = true; e.prompt(); };
+  });
+  document.getElementById('inst-x').onclick = () => { box.hidden = true; try { if (st) st.setItem('kz2701:inst', '1'); } catch (e) {} };
+}
+}
+</script>
 </body>
 </html>
